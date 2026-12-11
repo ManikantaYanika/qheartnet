@@ -9,6 +9,7 @@ import { dur, ease } from "../../lib/motion";
  * Each entry lists the widths that exist on disk as AVIF, WebP and JPEG.
  */
 export const PHOTOS = {
+  surgery: { widths: [1200, 2000, 3200], w: 3200, h: 2129, alt: "", credit: "Stéf -b." },
   what: { widths: [800, 1400], w: 1400, h: 933, alt: "Two clinicians reviewing information on a tablet", credit: "Nappy" },
   capabilities: { widths: [800, 1400], w: 1400, h: 933, alt: "Hands typing on a laptop beside a stethoscope", credit: "National Cancer Institute" },
   "hero-quantum": { widths: [1000, 1600], w: 1600, h: 1842, alt: "3D render of a superconducting quantum computer's cooling stages", credit: "Planet Volumes" },
@@ -132,15 +133,14 @@ function channelPath(kind: "ecg" | "pleth" | "vent", width: number, n: number, y
 
 const W = 1600;
 const H = 320;
-// Patient-monitor style channels, all moving at the same paper speed (100 units/s) like a real monitor.
+// One calm ECG trace flowing along the lower edge of the hero.
 const CHANNELS = [
-  { kind: "vent", y: 92, amp: 34, n: 2, dur: 16, opacity: 0.32, width: 1.3, color: "#a6c8ff" },
-  { kind: "ecg", y: 178, amp: 66, n: 4, dur: 16, opacity: 1, width: 2.2, main: true },
-  { kind: "pleth", y: 262, amp: 38, n: 4, dur: 16, opacity: 0.45, width: 1.5, color: "#78a9ff" },
+  { kind: "ecg", y: 178, amp: 66, n: 4, dur: 18, opacity: 0.85, width: 2 },
 ] as const;
 
 /**
- * Hero background: deep navy field, continuous patient-monitor channels (ventilator
+ * Hero background: a calm surgical-team photo (no patient, no blood) graded to navy, under navy
+ * scrims that keep the copy readable, plus one ECG trace flowing along the bottom. Was: deep navy field, continuous patient-monitor channels (ventilator
  * pressure, ECG, pulse pleth) flowing right to left at one paper speed. Linear motion with steady momentum, kept
  * clear of the headline. Pause control, pauses offscreen, still under prefers-reduced-motion.
  */
@@ -159,17 +159,23 @@ export function HeroMedia() {
   const play = { animationPlayState: run ? "running" : "paused" } as const;
 
   const { scrollY } = useScroll();
-  const parallax = useTransform(scrollY, [0, 800], reduce ? [0, 0] : [0, 60]);
+  const parallax = useTransform(scrollY, [0, 800], reduce ? [0, 0] : [0, 70]);
 
   return (
     <>
       <div ref={ref} aria-hidden className="absolute inset-0 overflow-hidden bg-[#001141]">
-        {/* Field: navy gradient with two soft light pools and a faint grid */}
-        <div className="absolute inset-0 bg-[radial-gradient(55%_70%_at_78%_45%,rgb(15_98_254/0.28),transparent_70%),radial-gradient(40%_50%_at_95%_90%,rgb(0_67_206/0.3),transparent_70%),linear-gradient(160deg,#001141_0%,#001a5e_55%,#001141_100%)]" />
-        <div className="grid-drift-inverse absolute inset-0 opacity-[0.12] [mask-image:radial-gradient(60%_70%_at_75%_50%,black,transparent_75%)]" />
+        {/* Surgical team, graded to brand navy at build time; settles in once, then stays still */}
+        <motion.div style={{ y: parallax }} className="absolute -bottom-16 inset-x-0 top-0 lg:left-auto lg:w-[64%] lg:[mask-image:linear-gradient(90deg,transparent,black_28%)]"
+          initial={reduce ? false : { scale: 1.04 }} animate={{ scale: 1 }} transition={{ duration: 1.6, ease: ease.expressive }}>
+          <Picture id="surgery" priority sizes="100vw"
+            className="h-full w-full object-cover object-[62%_45%] lg:object-[55%_40%]" />
+        </motion.div>
+        {/* Navy scrims: solid behind the copy, opening towards the team */}
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(0_17_65/0.82)_0%,rgb(0_17_65/0.9)_55%,#001141_100%)] lg:bg-[linear-gradient(90deg,#001141_0%,#001141_34%,rgb(0_17_65/0.5)_50%,rgb(0_17_65/0.15)_70%,rgb(0_17_65/0.1)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_70%_40%,transparent_55%,rgb(0_17_65/0.55)_100%)]" />
 
-        <motion.div style={{ y: parallax }}
-          className="absolute inset-x-0 top-[34%] h-[300px] opacity-50 lg:top-[30%] lg:h-[340px] lg:opacity-100 [mask-image:linear-gradient(to_right,transparent_0%,black_20%,black_88%,transparent)] lg:[mask-image:linear-gradient(to_right,transparent_40%,black_64%,black_92%,transparent)]">
+        <motion.div
+          className="absolute inset-x-0 bottom-[6%] h-[200px] opacity-40 lg:h-[220px] lg:opacity-70 [mask-image:linear-gradient(to_right,transparent_0%,black_20%,black_88%,transparent)] lg:[mask-image:linear-gradient(to_right,transparent_40%,black_64%,black_92%,transparent)]">
           <svg width="0" height="0" className="absolute">
             <defs>
               <linearGradient id="ecg-stroke" x1="0" y1="0" x2="1" y2="0">
@@ -187,11 +193,9 @@ export function HeroMedia() {
                 className="ecg-flow absolute inset-y-0 left-0 h-full w-[200%]"
                 style={{ ...play, animationDuration: `${c.dur}s` }}
                 initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.6, delay: 0.4 + i * 0.25 }}>
-                {"main" in c && (
-                  <path d={d} fill="none" stroke="#4589ff" strokeOpacity={0.35} strokeWidth={9}
-                    strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="blur-[6px]" />
-                )}
-                <path d={d} fill="none" stroke={"main" in c ? "url(#ecg-stroke)" : c.color} strokeOpacity={c.opacity}
+                <path d={d} fill="none" stroke="#4589ff" strokeOpacity={0.35} strokeWidth={9}
+                  strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="blur-[6px]" />
+                <path d={d} fill="none" stroke="url(#ecg-stroke)" strokeOpacity={c.opacity}
                   strokeWidth={c.width} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               </motion.svg>
             );

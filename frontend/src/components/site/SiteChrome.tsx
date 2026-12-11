@@ -1,5 +1,5 @@
 import { ArrowRight, Menu, X } from "lucide-react";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 
@@ -56,6 +56,13 @@ function Header() {
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const [hovered, setHovered] = useState<string | null>(null);
+  const reduce = useReducedMotion();
+  // Links fade in once per visit, not on every page change.
+  const [entrance] = useState(() => {
+    try { if (sessionStorage.getItem("qh-nav-in")) return false; sessionStorage.setItem("qh-nav-in", "1"); } catch { /* ignore */ }
+    return !reduce;
+  });
   // Hide while scrolling down, reveal as soon as the reader scrolls up.
   useMotionValueEvent(scrollY, "change", (v) => {
     const prev = scrollY.getPrevious() ?? 0;
@@ -70,18 +77,34 @@ function Header() {
     <motion.header
       animate={{ y: hidden && !open ? "-100%" : "0%" }}
       transition={{ duration: dur.moderate2, ease: hidden ? ease.exit : ease.entrance }}
+      onFocusCapture={() => setHidden(false)}
       className={`sticky top-0 z-40 bg-bg/95 backdrop-blur transition-shadow duration-[240ms] ${scrolled || open ? "shadow-[0_1px_0_#e0e0e0,0_8px_24px_-16px_rgb(22_22_22/0.25)]" : ""}`}>
       <motion.div aria-hidden style={{ scaleX: scrollYProgress }} className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-blue" />
       <div className="mx-auto flex h-12 max-w-[1584px] items-center pl-4 sm:px-8">
         <Logo />
-        <nav className="ml-8 hidden h-full items-center xl:flex" aria-label="Site">
-          {SITE_PAGES.map((p) => (
-            <NavLink key={p.to} to={p.to}
-              className={({ isActive }) => `nav-underline flex h-full items-center px-4 text-[14px] transition-colors duration-[110ms] ${
-                isActive ? "text-text" : "text-text-2 hover:text-text"}`}>
-              {p.label}
-            </NavLink>
-          ))}
+        <nav className="ml-8 hidden h-full items-center xl:flex" aria-label="Site" onMouseLeave={() => setHovered(null)}>
+          {SITE_PAGES.map((p, i) => {
+            const active = pathname === p.to || pathname.startsWith(p.to + "/");
+            return (
+              <motion.div key={p.to} className="relative h-full"
+                initial={entrance ? { opacity: 0, y: -6 } : false} animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: dur.moderate2, ease: ease.entrance, delay: 0.1 + i * 0.04 }}>
+                {hovered === p.to && (
+                  <motion.span layoutId="nav-hover" aria-hidden className="absolute inset-y-[6px] inset-x-0 bg-layer"
+                    transition={{ duration: dur.fast2, ease: ease.productive }} />
+                )}
+                {active && (
+                  <motion.span layoutId="nav-active" aria-hidden className="absolute inset-x-0 bottom-0 h-[2px] bg-blue"
+                    transition={{ duration: dur.moderate1, ease: ease.productive }} />
+                )}
+                <NavLink to={p.to} onMouseEnter={() => setHovered(p.to)} onFocus={() => setHovered(p.to)} onBlur={() => setHovered(null)}
+                  className={`relative flex h-full items-center px-4 text-[14px] transition-colors duration-[110ms] ${
+                    active ? "text-text" : "text-text-2 hover:text-text"}`}>
+                  {p.label}
+                </NavLink>
+              </motion.div>
+            );
+          })}
         </nav>
         <div className="ml-auto flex h-full items-center">
           {!signedIn && (
@@ -183,7 +206,8 @@ function Footer() {
           <p>© {new Date().getFullYear()} QHeartNet project</p>
         </div>
         <p className="mt-3 text-[12px] leading-relaxed text-text-inverse-2/80">
-          Photography via <a className={a} href="https://unsplash.com" target="_blank" rel="noreferrer">Unsplash</a>:{" "}
+          Photography via <a className={a} href="https://unsplash.com" target="_blank" rel="noreferrer">Unsplash</a> and{" "}
+          <a className={a} href="https://www.pexels.com" target="_blank" rel="noreferrer">Pexels</a>:{" "}
           {Array.from(new Set(Object.values(PHOTOS).map((p) => p.credit))).join(", ")}. People shown are not patients or study participants.
         </p>
       </div>
