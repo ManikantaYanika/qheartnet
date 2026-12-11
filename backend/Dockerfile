@@ -1,4 +1,4 @@
-# QHeartNet API image (Hugging Face Spaces, Docker SDK).
+# QHeartNet API image (Render, or any Docker host; Hugging Face Spaces uses port 7860).
 # Build from the repository root:  docker build -f backend/Dockerfile -t qheartnet-api .
 FROM python:3.12-slim
 
@@ -23,4 +23,5 @@ USER appuser
 
 WORKDIR /app/backend
 EXPOSE 7860
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
+# Render sets $PORT; other hosts fall back to 7860.
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860}"]

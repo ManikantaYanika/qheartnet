@@ -1,0 +1,20 @@
+# Render Blueprint: deploys the QHeartNet FastAPI backend from this repository (free plan).
+services:
+  - type: web
+    name: qheartnet-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: SUPABASE_URL
+        value: https://pzjdtwscxbkzfehpqgbu.supabase.co
+      - key: SUPABASE_TABLE
+        value: predictions
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false   # entered in the Render dashboard, never committed
+      - key: ALLOWED_ORIGINS
+        sync: false   # e.g. https://qheartnet.vercel.app,http://localhost:5173
