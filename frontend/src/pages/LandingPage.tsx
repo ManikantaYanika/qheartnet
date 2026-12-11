@@ -220,8 +220,6 @@ function HowItWorks() {
             <motion.p variants={reveal} className="text-[14px] text-text-2">How it works</motion.p>
             <motion.h2 variants={reveal} className="mt-3 text-[32px] font-light leading-tight">Four stages from clinical record to prediction</motion.h2>
             <motion.div variants={reveal} className="mt-6"><LearnMore to="/how-it-works">Full pipeline</LearnMore></motion.div>
-            <SectionFigure id="how" aspect="aspect-[4/5]" className="mt-8 hidden lg:block"
-              caption="3D render of a superconducting quantum computer. QHeartNet runs its circuit on the PennyLane simulator." />
           </motion.div>
           <motion.ol {...inView} variants={stagger(0.08)} className="grid gap-px sm:grid-cols-2 lg:col-span-3 lg:grid-cols-4">
             {STEPS.map(([title, text], i) => (

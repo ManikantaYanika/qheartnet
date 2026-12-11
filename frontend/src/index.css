@@ -180,27 +180,15 @@ input[type="number"] {
 }
 .breathe { animation: breathe 8s ease-in-out infinite; }
 
-/* Hero photo: slow Ken Burns zoom + drift (24 s, alternate) */
-@keyframes ken-burns {
-  from { transform: scale(1) translate3d(0, 0, 0); }
-  to { transform: scale(1.05) translate3d(-1%, 0, 0); }
-}
-.ken-burns {
-  animation: ken-burns 40s linear infinite alternate;
-  transform-origin: 65% 50%;
-  will-change: transform;
-}
-
-/* Monitor-style ECG traces flowing right to left, seamless loop */
-@keyframes ecg-flow {
+/* Hero mist: a 200%-wide strip of two identical tiles sliding one tile left, seamless loop */
+@keyframes mist-drift {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
 }
-.ecg-flow {
-  animation: ecg-flow 14s linear infinite;
+.mist-drift {
+  animation: mist-drift 70s linear infinite;
   will-change: transform;
 }
-.ecg-glow { filter: drop-shadow(0 0 6px rgb(166 200 255 / 0.7)); }
 
 /* IBM-style hover tile: blue rule grows from the left, arrow slides */
 .hover-tile { position: relative; }
@@ -235,7 +223,7 @@ input[type="number"] {
 .nav-underline[aria-current="page"]::after { transform: scaleX(1); background: var(--color-blue); left: 0; right: 0; height: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .signal-line, .grid-drift, .grid-drift-inverse, .breathe, .ken-burns, .ecg-flow { animation: none !important; }
+  .signal-line, .grid-drift, .grid-drift-inverse, .breathe, .mist-drift { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
