@@ -1,0 +1,89 @@
+{
+  "n_patients": 299,
+  "n_features_total": 12,
+  "n_features_used": 11,
+  "excluded_features": [
+    "time"
+  ],
+  "missing_values": 0,
+  "deaths": 96,
+  "survived": 203,
+  "death_rate": 0.3210702341137124,
+  "numeric_summary": {
+    "age": {
+      "mean": 60.83389297658862,
+      "median": 60.0,
+      "min": 40.0,
+      "max": 95.0,
+      "mean_died": 65.21528124999999,
+      "mean_survived": 58.761906403940884
+    },
+    "creatinine_phosphokinase": {
+      "mean": 581.8394648829432,
+      "median": 250.0,
+      "min": 23.0,
+      "max": 7861.0,
+      "mean_died": 670.1979166666666,
+      "mean_survived": 540.0541871921182
+    },
+    "ejection_fraction": {
+      "mean": 38.08361204013378,
+      "median": 38.0,
+      "min": 14.0,
+      "max": 80.0,
+      "mean_died": 33.46875,
+      "mean_survived": 40.26600985221675
+    },
+    "platelets": {
+      "mean": 263358.02926421404,
+      "median": 262000.0,
+      "min": 25100.0,
+      "max": 850000.0,
+      "mean_died": 256381.04479166667,
+      "mean_survived": 266657.4899014778
+    },
+    "serum_creatinine": {
+      "mean": 1.3938795986622072,
+      "median": 1.1,
+      "min": 0.5,
+      "max": 9.4,
+      "mean_died": 1.8358333333333334,
+      "mean_survived": 1.1848768472906404
+    },
+    "serum_sodium": {
+      "mean": 136.62541806020067,
+      "median": 137.0,
+      "min": 113.0,
+      "max": 148.0,
+      "mean_died": 135.375,
+      "mean_survived": 137.2167487684729
+    }
+  },
+  "binary_summary": {
+    "anaemia": {
+      "prevalence": 0.431438127090301,
+      "death_rate_if_1": 0.35658914728682173,
+      "death_rate_if_0": 0.29411764705882354
+    },
+    "diabetes": {
+      "prevalence": 0.4180602006688963,
+      "death_rate_if_1": 0.32,
+      "death_rate_if_0": 0.3218390804597701
+    },
+    "high_blood_pressure": {
+      "prevalence": 0.3511705685618729,
+      "death_rate_if_1": 0.37142857142857144,
+      "death_rate_if_0": 0.29381443298969073
+    },
+    "sex": {
+      "prevalence": 0.6488294314381271,
+      "death_rate_if_1": 0.31958762886597936,
+      "death_rate_if_0": 0.3238095238095238
+    },
+    "smoking": {
+      "prevalence": 0.3210702341137124,
+      "death_rate_if_1": 0.3125,
+      "death_rate_if_0": 0.3251231527093596
+    }
+  }
+}

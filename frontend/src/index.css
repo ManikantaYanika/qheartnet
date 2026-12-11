@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+/*
+ * QHeartNet design tokens, based on IBM's open-source Carbon Design System
+ * (white theme). Colour values follow Carbon's published palette.
+ */
+@theme {
+  --font-sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+
+  /* Surfaces */
+  --color-bg: #ffffff;
+  --color-layer: #f4f4f4; /* gray 10 */
+  --color-layer-2: #e8e8e8;
+  --color-layer-hover: #e8e8e8;
+  --color-field: #f4f4f4;
+  --color-border: #e0e0e0; /* gray 20 */
+  --color-border-strong: #8d8d8d; /* gray 50 */
+  --color-inverse: #161616; /* gray 100 */
+  --color-inverse-2: #262626; /* gray 90 */
+  --color-inverse-3: #393939; /* gray 80 */
+
+  /* Text */
+  --color-text: #161616;
+  --color-text-2: #525252; /* gray 70 */
+  --color-text-3: #6f6f6f; /* gray 60 */
+  --color-text-inverse: #f4f4f4;
+  --color-text-inverse-2: #c6c6c6;
+
+  /* Interactive */
+  --color-blue: #0f62fe; /* blue 60 */
+  --color-blue-hover: #0353e9;
+  --color-blue-active: #002d9c;
+  --color-blue-10: #edf5ff;
+  --color-blue-20: #d0e2ff;
+  --color-blue-30: #a6c8ff;
+  --color-blue-40: #78a9ff;
+  --color-blue-70: #0043ce;
+  --color-focus: #0f62fe;
+
+  /* Support */
+  --color-danger: #da1e28; /* red 60 */
+  --color-danger-10: #fff1f1;
+  --color-success: #24a148; /* green 50 */
+  --color-success-10: #defbe6;
+  --color-warning: #f1c21b; /* yellow 30 */
+  --color-warning-10: #fcf4d6;
+  --color-purple: #8a3ffc;
+  --color-teal: #009d9a;
+
+  /* Carbon motion: productive for UI, expressive for larger moments */
+  --ease-productive: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ease-expressive: cubic-bezier(0.4, 0.14, 0.3, 1);
+  --ease-entrance: cubic-bezier(0, 0, 0.38, 0.9);
+  --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);
+
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+  --animate-blink: blink 1s step-end infinite;
+
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+}
+
+:root {
+  /* Carbon categorical data-viz palette (light) */
+  --chart-1: #0f62fe; /* Hybrid QCNN */
+  --chart-2: #6929c4; /* Logistic Regression */
+  --chart-3: #009d9a; /* Random Forest */
+  --chart-4: #9f1853; /* Classical NN */
+  --chart-grid: #e0e0e0;
+  color-scheme: light;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+::selection {
+  background: var(--color-blue-20);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #c6c6c6 transparent;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Carbon-style text link with animated underline */
+.link {
+  color: var(--color-blue);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 240ms var(--ease-productive), color 110ms var(--ease-productive);
+}
+.link:hover,
+.link:focus-visible {
+  color: var(--color-blue-hover);
+  background-size: 100% 1px;
+}
+
+/* Subtle 2x grid texture used behind product previews */
+.grid-texture {
+  background-image:
+    linear-gradient(to right, rgb(22 22 22 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(22 22 22 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* ---------- Background motion (subtle, product-grade) ---------- */
+
+/* Signals travelling along horizontal "qubit wires" */
+@keyframes signal {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -1200; }
+}
+.signal-line {
+  stroke-dasharray: 90 1110;
+  animation: signal var(--signal-dur, 9s) linear infinite;
+  animation-delay: var(--signal-delay, 0s);
+}
+
+/* Slowly drifting grid */
+@keyframes grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 48px 48px, 48px 48px; }
+}
+.grid-drift {
+  background-image:
+    linear-gradient(to right, rgb(15 98 254 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 98 254 / 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: grid-drift 14s linear infinite;
+}
+.grid-drift-inverse {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.08) 1px, transparent 1px);
+  background-size: 48px 48px;
+  animation: grid-drift 18s linear infinite;
+}
+
+/* Soft glow that breathes behind hero visuals */
+@keyframes breathe {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.06); }
+}
+.breathe { animation: breathe 8s ease-in-out infinite; }
+
+/* Hero photo: slow Ken Burns zoom + drift (24 s, alternate) */
+@keyframes ken-burns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.05) translate3d(-1%, 0, 0); }
+}
+.ken-burns {
+  animation: ken-burns 40s linear infinite alternate;
+  transform-origin: 65% 50%;
+  will-change: transform;
+}
+
+/* Monitor-style ECG traces flowing right to left, seamless loop */
+@keyframes ecg-flow {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.ecg-flow {
+  animation: ecg-flow 14s linear infinite;
+  will-change: transform;
+}
+.ecg-glow { filter: drop-shadow(0 0 6px rgb(166 200 255 / 0.7)); }
+
+/* IBM-style hover tile: blue rule grows from the left, arrow slides */
+.hover-tile { position: relative; }
+.hover-tile::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: var(--color-blue);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--ease-productive);
+}
+.hover-tile:hover::after,
+.hover-tile:focus-within::after { transform: scaleX(1); }
+.hover-tile .tile-arrow { transition: transform 240ms var(--ease-productive); }
+.hover-tile:hover .tile-arrow { transform: translateX(4px); }
+
+/* Nav link underline that grows on hover */
+.nav-underline { position: relative; }
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 16px; right: 16px; bottom: 0;
+  height: 2px;
+  background: var(--color-text);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--ease-productive);
+}
+.nav-underline:hover::after { transform: scaleX(1); }
+.nav-underline[aria-current="page"]::after { transform: scaleX(1); background: var(--color-blue); left: 0; right: 0; height: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-line, .grid-drift, .grid-drift-inverse, .breathe, .ken-burns, .ecg-flow { animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
