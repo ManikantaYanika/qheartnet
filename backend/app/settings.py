@@ -35,6 +35,11 @@ ALLOWED_ORIGINS = [o.strip() for o in os.getenv(
     "ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
 
 SUPABASE_URL = os.getenv("SUPABASE_URL", "").rstrip("/")
-# Server-side key only. It never reaches the browser.
-SUPABASE_SERVICE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
+# Public (publishable / anon) key: the same one the web app ships with. The API calls Supabase
+# *as the signed-in user* (their access token + this key), so row-level security decides what
+# each user can read, insert or delete. No secret key is needed on the server.
+_PROJECT_URL = "https://pzjdtwscxbkzfehpqgbu.supabase.co"
+_PROJECT_PUBLISHABLE_KEY = "sb_publishable_bw3j9DdbO0w-Azm1L7Ze0w_AsPDGM2s"
+SUPABASE_PUBLIC_KEY = (os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
+                       or (_PROJECT_PUBLISHABLE_KEY if SUPABASE_URL == _PROJECT_URL else ""))
 SUPABASE_TABLE = os.getenv("SUPABASE_TABLE", "predictions")

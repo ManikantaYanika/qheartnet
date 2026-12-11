@@ -14,7 +14,7 @@ services:
         value: https://pzjdtwscxbkzfehpqgbu.supabase.co
       - key: SUPABASE_TABLE
         value: predictions
-      - key: SUPABASE_SERVICE_ROLE_KEY
-        sync: false   # entered in the Render dashboard, never committed
+      - key: SUPABASE_PUBLISHABLE_KEY   # public key, same one the web app ships with
+        value: sb_publishable_bw3j9DdbO0w-Azm1L7Ze0w_AsPDGM2s
       - key: ALLOWED_ORIGINS
         sync: false   # e.g. https://qheartnet.vercel.app,http://localhost:5173

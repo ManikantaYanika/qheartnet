@@ -82,7 +82,7 @@ Live: web app https://qheartnet.vercel.app · API https://qheartnet-api.onrender
 | Part | Platform | Notes |
 |---|---|---|
 | Web app | Vercel | Root directory `frontend`, env `VITE_API_URL=<API URL>`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. `vercel.json` handles SPA routes. |
-| API | Render (Docker, free) | `render.yaml` blueprint builds `backend/Dockerfile` from the repository root; the container honours `$PORT`. Set `ALLOWED_ORIGINS` and `SUPABASE_SERVICE_ROLE_KEY` in the Render dashboard. Any Docker host works (Hugging Face Spaces on port 7860). |
+| API | Render (Docker, free) | `render.yaml` blueprint builds `backend/Dockerfile` from the repository root; the container honours `$PORT`. Set `ALLOWED_ORIGINS` in the Render dashboard. No secret Supabase key is needed: the API calls Supabase as the signed-in user with the public key, and row-level security scopes every query. Any Docker host works (Hugging Face Spaces on port 7860). |
 | Database | Supabase | Run `backend/supabase/schema.sql`. Enable Email auth; set Site URL and redirect URLs to the Vercel domain. RLS lets a signed-in user read, insert and delete only their own rows. |
 
 ## API

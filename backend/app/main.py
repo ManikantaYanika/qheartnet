@@ -69,7 +69,7 @@ async def predict(patient: PatientInput, save: bool = Query(True, description="F
     started = time.perf_counter()
     result = await run_in_threadpool(service.predict, values)
     result["inference_ms"] = round((time.perf_counter() - started) * 1000, 1)
-    result["record_id"] = await history.save(user.id if user else None, values, result, (label or "").strip() or None) if save else None
+    result["record_id"] = await history.save(user.id if user else None, user.token if user else None, values, result, (label or "").strip() or None) if save else None
     return result
 
 
@@ -77,7 +77,7 @@ async def predict(patient: PatientInput, save: bool = Query(True, description="F
 async def prediction_history(limit: int = Query(10, ge=1, le=500),
                              user: CurrentUser | None = Depends(current_user)):
     try:
-        return await history.recent(user.id if user else None, limit)
+        return await history.recent(user.id if user else None, user.token if user else None, limit)
     except history.HistoryUnavailable as e:
         raise HTTPException(status_code=503, detail=str(e)) from e
 
@@ -85,7 +85,7 @@ async def prediction_history(limit: int = Query(10, ge=1, le=500),
 @app.delete("/api/predictions/{record_id}", status_code=204)
 async def delete_prediction(record_id: UUID, user: CurrentUser | None = Depends(current_user)):
     try:
-        deleted = await history.delete(user.id if user else None, str(record_id))
+        deleted = await history.delete(user.id if user else None, user.token if user else None, str(record_id))
     except history.HistoryUnavailable as e:
         raise HTTPException(status_code=503, detail=str(e)) from e
     if not deleted:

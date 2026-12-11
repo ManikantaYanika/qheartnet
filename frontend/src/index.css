@@ -180,13 +180,13 @@ input[type="number"] {
 }
 .breathe { animation: breathe 8s ease-in-out infinite; }
 
-/* Hero mist: a 200%-wide strip of two identical tiles sliding one tile left, seamless loop */
-@keyframes mist-drift {
+/* Hero ECG and wave layers: a 200%-wide strip drawn twice, sliding one copy left, seamless loop */
+@keyframes ecg-flow {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-50%, 0, 0); }
 }
-.mist-drift {
-  animation: mist-drift 70s linear infinite;
+.ecg-flow {
+  animation: ecg-flow 16s linear infinite;
   will-change: transform;
 }
 
@@ -223,7 +223,7 @@ input[type="number"] {
 .nav-underline[aria-current="page"]::after { transform: scaleX(1); background: var(--color-blue); left: 0; right: 0; height: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .signal-line, .grid-drift, .grid-drift-inverse, .breathe, .mist-drift { animation: none !important; }
+  .signal-line, .grid-drift, .grid-drift-inverse, .breathe, .ecg-flow { animation: none !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

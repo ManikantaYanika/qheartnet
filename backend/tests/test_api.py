@@ -74,7 +74,7 @@ def test_history_without_supabase_returns_503():
 def test_protected_endpoints_require_token_when_auth_enabled(monkeypatch):
     from app import settings
     monkeypatch.setattr(settings, "SUPABASE_URL", "https://example.invalid")
-    monkeypatch.setattr(settings, "SUPABASE_SERVICE_KEY", "test-key")
+    monkeypatch.setattr(settings, "SUPABASE_PUBLIC_KEY", "test-key")
     assert client.post("/api/predict", json=PATIENT).status_code == 401
     assert client.get("/api/predictions").status_code == 401
     assert client.get("/api/model/metrics").status_code == 200  # public research data stays open
@@ -96,6 +96,6 @@ def test_patient_name_is_length_limited():
 def test_delete_requires_token_when_auth_enabled(monkeypatch):
     from app import settings
     monkeypatch.setattr(settings, "SUPABASE_URL", "https://example.invalid")
-    monkeypatch.setattr(settings, "SUPABASE_SERVICE_KEY", "test-key")
+    monkeypatch.setattr(settings, "SUPABASE_PUBLIC_KEY", "test-key")
     r = client.delete("/api/predictions/00000000-0000-0000-0000-000000000000")
     assert r.status_code == 401
