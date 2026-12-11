@@ -3,13 +3,13 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { dur, ease } from "../../lib/motion";
+import { HeroEcho } from "./HeroEcho";
 
 /**
  * Self-hosted photography (Unsplash licence, downloaded and optimized into /public/images).
  * Each entry lists the widths that exist on disk as AVIF, WebP and JPEG.
  */
 export const PHOTOS = {
-  hero: { widths: [960, 1600, 2400], w: 2400, h: 1600, alt: "", credit: "Joshua Chehov" },
   what: { widths: [800, 1400], w: 1400, h: 933, alt: "Two clinicians reviewing information on a tablet", credit: "Nappy" },
   capabilities: { widths: [800, 1400], w: 1400, h: 933, alt: "Hands typing on a laptop beside a stethoscope", credit: "National Cancer Institute" },
   how: { widths: [600, 1000], w: 1000, h: 1333, alt: "3D render of a superconducting quantum computer's cooling stages", credit: "Planet Volumes" },
@@ -82,7 +82,7 @@ export function SectionFigure({ id, aspect = "aspect-[4/3]", sizes = "(min-width
 
 const PAUSE_KEY = "qh-hero-paused";
 
-/** Full-bleed hero photo with a slow Ken Burns drift, a pause control and a reduced-motion fallback. */
+/** Hero background: navy gradient field plus an illustrative echocardiogram, with a pause control and reduced-motion fallback. */
 export function HeroMedia() {
   const reduce = useReducedMotion();
   const [paused, setPaused] = useState(() => {
@@ -93,22 +93,21 @@ export function HeroMedia() {
   }, [paused]);
 
   const { scrollY } = useScroll();
-  const parallax = useTransform(scrollY, [0, 800], reduce ? [0, 0] : [0, 120]);
+  const parallax = useTransform(scrollY, [0, 800], reduce ? [0, 0] : [0, 80]);
 
   return (
     <>
       <div aria-hidden className="absolute inset-0 overflow-hidden bg-[#001141]">
-        <motion.div style={{ y: parallax }} className="absolute -inset-y-[10%] inset-x-0">
-          {/* Photo kept as a quiet texture: low opacity, no zoom, so the page reads calm and classic */}
-          <Picture id="hero" priority sizes="100vw" className="h-full w-full object-cover object-[70%_50%] opacity-[0.22]" />
-        </motion.div>
-        {/* Scrim: solid behind the text column, clearing toward the right so the trace stays visible */}
-        <div className="absolute inset-0 bg-[radial-gradient(70%_90%_at_78%_45%,rgb(0_45_156/0.55),transparent_70%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(0_17_65/0.92)_0%,rgb(0_17_65/0.7)_40%,rgb(0_17_65/0.2)_75%,rgb(0_17_65/0.1)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#001141]/80 to-transparent" />
-        <div className="grid-drift-inverse absolute inset-0 opacity-25 [mask-image:linear-gradient(to_left,black,transparent_65%)]" />
-        <PulseLine paused={paused || !!reduce} />
+        {/* Navy gradient field with soft light, in the manner of medtech heroes (no photo, no video) */}
+        <div className="absolute inset-0 bg-[radial-gradient(60%_80%_at_80%_40%,rgb(0_45_156/0.6),transparent_70%),linear-gradient(160deg,#001141_0%,#001d6c_55%,#001141_100%)]" />
+        <div className="grid-drift-inverse absolute inset-0 opacity-20 [mask-image:radial-gradient(60%_80%_at_80%_45%,black,transparent_75%)]" />
+        <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#001141] to-transparent" />
       </div>
+      <motion.div style={{ y: parallax }}
+        className="pointer-events-none absolute right-[3%] top-1/2 hidden w-[min(44vw,600px)] -translate-y-1/2 lg:block xl:right-[6%]"
+        initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.4, ease: ease.expressive }}>
+        <HeroEcho paused={paused || !!reduce} />
+      </motion.div>
       {!reduce && (
         <button
           type="button"
@@ -121,56 +120,5 @@ export function HeroMedia() {
         </button>
       )}
     </>
-  );
-}
-
-/** Builds one ECG beat (P, QRS, T) of the given width, starting at x and baseline y. */
-function beat(x: number, w: number, y: number, amp: number) {
-  const u = w / 100;
-  return [
-    `L${x + 18 * u} ${y}`,
-    `Q${x + 23 * u} ${y - amp * 0.12} ${x + 28 * u} ${y}`, // P wave
-    `L${x + 34 * u} ${y}`,
-    `L${x + 37 * u} ${y + amp * 0.14}`, // Q
-    `L${x + 41 * u} ${y - amp}`, // R
-    `L${x + 45 * u} ${y + amp * 0.3}`, // S
-    `L${x + 48 * u} ${y}`,
-    `L${x + 58 * u} ${y}`,
-    `Q${x + 66 * u} ${y - amp * 0.26} ${x + 74 * u} ${y}`, // T wave
-    `L${x + w} ${y}`,
-  ].join(" ");
-}
-
-/** A seamless trace: `beats` beats across `width`, drawn twice so a -50% translate loops perfectly. */
-function tracePath(width: number, beats: number, y: number, amp: number) {
-  const w = width / beats;
-  let d = `M0 ${y}`;
-  for (let i = 0; i < beats * 2; i++) d += " " + beat(i * w, w, y, amp);
-  return d;
-}
-
-const TRACES = [
-  { y: 120, amp: 56, beats: 4, dur: 20, opacity: 0.85, width: 1.75 },
-];
-
-/**
- * Continuous monitor-style ECG traces that flow right-to-left at three depths.
- * Linear, never reversing, so the motion has steady momentum. Masked away from the text column.
- */
-function PulseLine({ paused }: { paused: boolean }) {
-  const W = 1600;
-  return (
-    <div className="absolute inset-x-0 top-[38%] h-[260px] [mask-image:linear-gradient(to_right,transparent_30%,black_62%,black_92%,transparent)]">
-      {TRACES.map((t, i) => (
-        <motion.svg key={i} viewBox={`0 0 ${W * 2} 260`} preserveAspectRatio="none"
-          className="ecg-flow absolute inset-y-0 left-0 h-full w-[200%]"
-          style={{ animationDuration: `${t.dur}s`, animationPlayState: paused ? "paused" : "running" }}
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.6, delay: 0.3 + i * 0.25 }}>
-          <path d={tracePath(W, t.beats, t.y, t.amp)} fill="none" stroke={i === 0 ? "#d0e2ff" : "#a6c8ff"}
-            strokeOpacity={t.opacity} strokeWidth={t.width} strokeLinejoin="round" vectorEffect="non-scaling-stroke"
-            className={i === 0 ? "ecg-glow" : undefined} />
-        </motion.svg>
-      ))}
-    </div>
   );
 }

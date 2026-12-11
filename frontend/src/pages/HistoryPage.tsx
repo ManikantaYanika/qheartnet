@@ -76,7 +76,7 @@ export default function HistoryPage() {
       />
 
       {unavailable ? (
-        <Notice tone="warn">Saved history is turned off in this environment (local dev mode without Supabase). Predictions still run, but are not stored.</Notice>
+        <Notice tone="warn">Saved history isn't available: the model server this page talks to has no database key configured (for local runs, set SUPABASE_SERVICE_ROLE_KEY in backend/.env). Predictions still run, but are not stored.</Notice>
       ) : error ? (
         <Notice tone="error">{error.message}</Notice>
       ) : (
