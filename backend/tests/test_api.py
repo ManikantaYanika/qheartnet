@@ -88,8 +88,8 @@ def test_live_preview_is_not_stored_and_reports_timing():
     assert body["inference_ms"] > 0
 
 
-def test_case_label_is_length_limited():
-    r = client.post("/api/predict?save=false&label=" + "x" * 41, json=PATIENT)
+def test_patient_name_is_length_limited():
+    r = client.post("/api/predict?save=false&label=" + "x" * 81, json=PATIENT)
     assert r.status_code == 422
 
 

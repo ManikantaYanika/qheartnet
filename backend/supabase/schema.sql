@@ -1,6 +1,6 @@
 -- QHeartNet per-user prediction history.
--- Stores the signed-in user's id, anonymous clinical values, the model output and
--- the model version. No names, contact details or patient identifiers.
+-- Stores the signed-in user's id, the clinical values, the model output, the model
+-- version and an optional patient name. Rows are visible only to the user who saved them.
 -- Run in the Supabase SQL editor once per project.
 
 create table if not exists public.predictions (
@@ -11,11 +11,13 @@ create table if not exists public.predictions (
   prediction    smallint not null check (prediction in (0, 1)),
   score         real not null check (score >= 0 and score <= 1),
   model_version text not null,
-  label         text check (char_length(label) <= 40)  -- optional case label, never a patient name
+  label         text check (char_length(label) <= 80)  -- optional patient name / case label
 );
 
--- For projects created before labels existed.
-alter table public.predictions add column if not exists label text check (char_length(label) <= 40);
+-- For projects created before patient names existed.
+alter table public.predictions add column if not exists label text;
+alter table public.predictions drop constraint if exists predictions_label_check;
+alter table public.predictions add constraint predictions_label_check check (char_length(label) <= 80);
 
 create index if not exists predictions_user_created_idx
   on public.predictions (user_id, created_at desc);

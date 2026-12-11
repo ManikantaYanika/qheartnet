@@ -24,7 +24,7 @@ const STACK = [
   ["Frontend", "React, TypeScript, Vite, Tailwind CSS, Motion, Recharts"],
   ["Backend", "Python, FastAPI"],
   ["Quantum ML", "PennyLane, PyTorch, scikit-learn"],
-  ["Data storage", "Supabase (anonymous prediction history)"],
+  ["Data storage", "Supabase (private per-user prediction history)"],
   ["Hosting", "Vercel (web app), Hugging Face Spaces (API)"],
 ];
 

@@ -81,7 +81,7 @@ function AuthShell({ title, subtitle, children, footer }: {
           </p>
           <ul className="mt-10 grid max-w-md gap-px bg-inverse-3 text-[14px]">
             {[
-              "Run the trained model on anonymous clinical values",
+              "Run the trained model on a patient's admission values",
               "Inspect the selected qubits and circuit layers",
               "Compare with classical baselines under the same cross-validation",
             ].map((t) => (
@@ -207,7 +207,7 @@ export function SignupPage() {
           <Field label="Password" type="password" value={password} onChange={setPassword} autoComplete="new-password"
             helper="At least 8 characters." minLength={8} />
           <p className="text-[12px] leading-relaxed text-text-3">
-            Your account keeps your own prediction history. Only anonymous clinical values are stored, never patient names or identifiers.
+            Your account keeps your own prediction history: patient name, clinical values and results. No one else can see it.
           </p>
           <Button type="submit" arrow disabled={busy} className="w-full">{busy ? "Creating account…" : "Create account"}</Button>
         </form>

@@ -1,13 +1,14 @@
 import { ChevronDown, Search, Stethoscope, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { ButtonLink } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { Notice, Skeleton } from "../components/ui/Feedback";
 import { Badge, PageHeader } from "../components/ui/PageHeader";
 import { api } from "../lib/api";
-import { timeAgo } from "../lib/format";
+import { patientKey, patientName, timeAgo } from "../lib/format";
 import { dur, ease } from "../lib/motion";
 import type { HistoryItem } from "../lib/types";
 import { useApi } from "../lib/useApi";
@@ -24,9 +25,11 @@ const show = (k: string, v: number) =>
   k === "sex" ? (v ? "Male" : "Female") : ["smoking", "anaemia", "diabetes", "high_blood_pressure"].includes(k) ? (v ? "Yes" : "No") : String(v);
 
 export default function HistoryPage() {
-  const { data, error, loading, reload } = useApi("history-page", () => api.history(100), { cached: false });
+  const { data, error, loading, reload } = useApi("history-page", () => api.history(500), { cached: false });
   const [rows, setRows] = useState<HistoryItem[]>([]);
-  const [query, setQuery] = useState("");
+  const [params, setParams] = useSearchParams();
+  const [query, setQueryState] = useState(() => params.get("patient") ?? "");
+  const setQuery = (q: string) => { setQueryState(q); setParams(q.trim() ? { patient: q } : {}, { replace: true }); };
   const [filter, setFilter] = useState<Filter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -42,9 +45,10 @@ export default function HistoryPage() {
 
   const shown = useMemo(() => rows.filter((r) =>
     (filter === "all" || (filter === "death") === (r.prediction === 1)) &&
-    (!query.trim() || (r.label ?? "").toLowerCase().includes(query.trim().toLowerCase()))), [rows, filter, query]);
+    (!query.trim() || patientName(r.label).toLowerCase().includes(query.trim().toLowerCase()))), [rows, filter, query]);
 
   const deaths = rows.filter((r) => r.prediction === 1).length;
+  const patients = new Set(rows.map((r) => patientKey(r.label))).size;
 
   async function remove(id: string) {
     setBusyId(id);
@@ -67,7 +71,7 @@ export default function HistoryPage() {
       <PageHeader
         eyebrow="Model"
         title="My predictions"
-        description="Every prediction you saved, visible only to your account. Give cases a label when you run them, open a row to see all inputs, or delete what you no longer need."
+        description="Everything you have saved, newest first, visible only to your account. Search by patient, open a row to see every input, or delete what you no longer need."
         actions={<ButtonLink to="/app/predict" size="md" icon={<Stethoscope className="size-4" />}>New prediction</ButtonLink>}
       />
 
@@ -77,8 +81,8 @@ export default function HistoryPage() {
         <Notice tone="error">{error.message}</Notice>
       ) : (
         <>
-          <div className="grid gap-px sm:grid-cols-3">
-            {[["Saved predictions", rows.length], ["Death recorded (high risk)", deaths], ["Survival recorded", rows.length - deaths]].map(([l, v]) => (
+          <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-4">
+            {[["Patients", patients], ["Saved predictions", rows.length], ["Death recorded (high risk)", deaths], ["Survival recorded", rows.length - deaths]].map(([l, v]) => (
               <Card key={l as string} tone="layer" className="hover-tile">
                 <p className="text-[14px] text-text-2">{l}</p>
                 <p className="mt-4 text-[36px] font-light leading-none">{data ? v : "–"}</p>
@@ -89,7 +93,7 @@ export default function HistoryPage() {
           <div className="mt-8 flex flex-col gap-px sm:flex-row">
             <label className="relative flex-1">
               <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-text-2" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by case label"
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by patient name"
                 className="h-12 w-full border-0 border-b border-border-strong bg-field pl-11 pr-4 text-[14px] outline-none focus:outline-2 focus:-outline-offset-2 focus:outline-blue" />
             </label>
             <div className="flex border border-inverse" role="radiogroup" aria-label="Filter by result">
@@ -118,7 +122,7 @@ export default function HistoryPage() {
                 <thead>
                   <tr className="bg-layer-2 text-left">
                     <th className="h-12 w-10 px-4" />
-                    <th className="h-12 px-4 font-semibold">Case label</th>
+                    <th className="h-12 px-4 font-semibold">Patient</th>
                     <th className="h-12 px-4 font-semibold">Result</th>
                     <th className="h-12 px-4 text-right font-semibold">Score</th>
                     <th className="h-12 px-4 font-semibold">Key inputs</th>
@@ -138,11 +142,11 @@ export default function HistoryPage() {
                               <ChevronDown className={`size-4 transition-transform duration-[240ms] ${openId === h.id ? "rotate-180" : ""}`} />
                             </button>
                           </td>
-                          <td className="h-12 px-4">{h.label || <span className="text-text-3">Unlabelled</span>}</td>
+                          <td className="h-12 px-4 font-semibold">{h.label || <span className="font-normal text-text-3">Unnamed patient</span>}</td>
                           <td className="h-12 px-4"><Badge tone={h.prediction ? "risk" : "safe"}>{h.prediction ? "Death recorded" : "Survival"}</Badge></td>
                           <td className="h-12 px-4 text-right font-mono tabular-nums">{h.score.toFixed(3)}</td>
                           <td className="h-12 px-4 text-[13px] text-text-2">Age {h.inputs.age} · EF {h.inputs.ejection_fraction}% · SCr {h.inputs.serum_creatinine}</td>
-                          <td className="h-12 px-4 text-[13px] text-text-2" title={new Date(h.created_at).toLocaleString()}>{timeAgo(h.created_at)}</td>
+                          <td className="h-12 px-4 text-[13px] text-text-2" title={timeAgo(h.created_at)}>{new Date(h.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</td>
                           <td className="h-12 px-4 text-right">
                             {confirmId === h.id ? (
                               <span className="inline-flex items-center gap-px">
@@ -177,7 +181,7 @@ export default function HistoryPage() {
               </table>
             )}
           </div>
-          <p className="mt-4 text-[12px] text-text-3">Deleting is permanent. Refreshes every 30 seconds.</p>
+          <p className="mt-4 text-[12px] text-text-3">Showing {shown.length} of {rows.length}{rows.length === 500 ? " (latest 500)" : ""}. Deleting is permanent. Refreshes every 30 seconds.</p>
         </>
       )}
     </>

@@ -40,7 +40,7 @@ function Hero() {
             )}
           </motion.div>
           <motion.ul variants={reveal} className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-white/75">
-            {["UCI clinical records, 299 patients", "Stratified 5-fold CV", "No patient identifiers stored"].map((t) => (
+            {["UCI clinical records, 299 patients", "Stratified 5-fold CV", "Private per-user history"].map((t) => (
               <li key={t} className="flex items-center gap-2"><Check className="size-4 text-blue-30" />{t}</li>
             ))}
           </motion.ul>
@@ -292,7 +292,7 @@ function ResponsibleUse() {
   const items: [string, string][] = [
     ["Prognosis, not diagnosis", "The model estimates the recorded outcome among patients who already have heart failure. It does not detect heart disease."],
     ["Not clinically validated", "This is an academic research prototype trained on 299 records. It must not be used for clinical decisions."],
-    ["Anonymous by design", "Only clinical values and model outputs are stored, linked to your account. No names, contacts or patient identifiers."],
+    ["Private by design", "Each account sees only its own patients and predictions, enforced by row-level security in the database."],
   ];
   return (
     <section id="responsible-use" className="scroll-mt-12 py-20 lg:py-28">

@@ -1,4 +1,4 @@
-import { Beaker, FlaskConical, Loader2, RotateCcw, Sparkles, UserRound } from "lucide-react";
+import { Beaker, FlaskConical, IdCard, Loader2, RotateCcw, Sparkles, UserRound } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
@@ -58,7 +58,8 @@ export default function PredictPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [historyKey, setHistoryKey] = useState(0);
   const [liveMode, setLiveMode] = useState(true);
-  const [caseLabel, setCaseLabel] = useState("");
+  const [patientName, setPatientName] = useState("");
+  const [nameTouched, setNameTouched] = useState(false);
   const [isPreview, setIsPreview] = useState(false);
   const [liveBusy, setLiveBusy] = useState(false);
   const seq = useRef(0);
@@ -107,20 +108,25 @@ export default function PredictPage() {
     setTouched({});
   };
 
-  const reset = () => { seq.current++; setValues({}); setTouched({}); setResult(null); setIsPreview(false); setSubmitError(null); };
+  const nameError = patientName.trim() ? null : "Enter the patient's name to save this prediction.";
+
+  const reset = () => { seq.current++; setValues({}); setTouched({}); setPatientName(""); setNameTouched(false); setResult(null); setIsPreview(false); setSubmitError(null); };
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setTouched(Object.fromEntries(features.data!.map((f) => [f.name, true])));
-    if (invalid) return;
+    setNameTouched(true);
+    if (invalid || nameError) {
+      if (nameError) document.getElementById("patient-name")?.focus();
+      return;
+    }
     seq.current++;
     setLiveBusy(false);
     setSubmitting(true);
     setSubmitError(null);
     try {
       const payload = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)]));
-      const res = await api.predict(payload, true, caseLabel);
-      setCaseLabel("");
+      const res = await api.predict(payload, true, patientName.trim());
       setResult(res);
       setIsPreview(false);
       setHistoryKey((k) => k + 1);
@@ -153,6 +159,29 @@ export default function PredictPage() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_420px]">
         <form onSubmit={onSubmit} noValidate>
           <RevealGroup className="space-y-4">
+            <Card>
+              <CardTitle icon={<IdCard className="size-4" />} title="Patient" hint="The name is saved with the prediction so you can follow each patient in your dashboard and My predictions. Only your account can see it." />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="patient-name" className="mb-2 block text-[12px] tracking-[0.32px] text-text-2">Patient name</label>
+                  <input id="patient-name" value={patientName} maxLength={80} autoComplete="off"
+                    onChange={(e) => setPatientName(e.target.value.slice(0, 80))} onBlur={() => setNameTouched(true)}
+                    placeholder="e.g. Ravi Kumar" aria-invalid={nameTouched && !!nameError}
+                    aria-describedby={nameTouched && nameError ? "patient-name-err" : undefined}
+                    className={`h-10 w-full border-0 border-b bg-field px-4 text-[14px] text-text outline-none placeholder:text-text-3 focus:outline-2 focus:-outline-offset-2 focus:outline-blue ${
+                      nameTouched && nameError ? "border-danger outline-2 -outline-offset-2 outline-danger" : "border-border-strong"}`} />
+                  <AnimatePresence>
+                    {nameTouched && nameError && (
+                      <motion.p id="patient-name-err" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                        className="mt-1.5 text-[12px] text-danger">{nameError}</motion.p>
+                    )}
+                  </AnimatePresence>
+                </div>
+                <p className="self-end pb-2 text-[12px] leading-relaxed text-text-2">
+                  Live previews run without a name. The name is only needed when you press <span className="font-semibold">Run &amp; save</span>.
+                </p>
+              </div>
+            </Card>
             {GROUPS.map((g) => (
               <Card key={g.title}>
                 <CardTitle icon={g.icon} title={g.title} hint={g.hint} />
@@ -215,19 +244,10 @@ export default function PredictPage() {
                   <span className="block text-[12px] text-text-2">Result updates as you type. Previews are not saved.</span>
                 </span>
               </label>
-              <div className="flex flex-col gap-px sm:flex-row sm:items-end">
-              <label className="block sm:w-56">
-                <span className="mb-1 block text-[12px] text-text-2">Case label (optional)</span>
-                <input value={caseLabel} onChange={(e) => setCaseLabel(e.target.value.slice(0, 40))} maxLength={40}
-                  placeholder="e.g. Case 12 – follow-up" aria-describedby="label-hint"
-                  className="h-12 w-full border-0 border-b border-border-strong bg-bg px-4 text-[14px] outline-none focus:outline-2 focus:-outline-offset-2 focus:outline-blue" />
-              </label>
               <Button type="submit" disabled={submitting} arrow={!submitting} className="w-full sm:w-auto sm:min-w-60">
                 {submitting ? <><Loader2 className="size-4 animate-spin" /> Running quantum circuit…</> : "Run & save to history"}
               </Button>
-              </div>
             </div>
-            <p id="label-hint" className="text-[12px] text-text-3">Labels help you find a case later in My predictions. Never enter a patient's real name or ID.</p>
             {submitError && <Notice tone="warn">{submitError}</Notice>}
           </RevealGroup>
         </form>

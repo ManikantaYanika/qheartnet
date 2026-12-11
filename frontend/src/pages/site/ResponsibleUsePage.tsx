@@ -13,9 +13,9 @@ const LIMITS = [
 
 const STORED: [string, string][] = [
   ["Your account", "Name and email you sign up with, managed by Supabase Auth. Passwords are never visible to the app."],
-  ["Saved predictions", "The eleven clinical values, the score, the label, the model version and the time. Linked only to your account."],
+  ["Saved predictions", "The patient name you enter, the eleven clinical values, the score, the model version and the time. Readable only by your account (row-level security)."],
   ["Live previews", "Not stored. Live mode sends values to the model and discards them after replying."],
-  ["Never collected", "Patient names, dates of birth, hospital numbers, contact details or any other identifier."],
+  ["Never collected", "Dates of birth, hospital numbers, contact details or any identifier beyond the name you choose to enter. Use a short name or initials if you prefer."],
 ];
 
 export default function ResponsibleUsePage() {

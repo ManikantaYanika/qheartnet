@@ -99,14 +99,14 @@ export function HeroMedia() {
     <>
       <div aria-hidden className="absolute inset-0 overflow-hidden bg-[#001141]">
         <motion.div style={{ y: parallax }} className="absolute -inset-y-[10%] inset-x-0">
-          <div className={`h-full w-full ${reduce ? "" : "ken-burns"}`} style={{ animationPlayState: paused ? "paused" : "running" }}>
-            <Picture id="hero" priority sizes="100vw" className="h-full w-full object-cover object-[70%_50%]" />
-          </div>
+          {/* Photo kept as a quiet texture: low opacity, no zoom, so the page reads calm and classic */}
+          <Picture id="hero" priority sizes="100vw" className="h-full w-full object-cover object-[70%_50%] opacity-[0.22]" />
         </motion.div>
         {/* Scrim: solid behind the text column, clearing toward the right so the trace stays visible */}
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(0_17_65/0.94)_0%,rgb(0_17_65/0.86)_38%,rgb(0_17_65/0.35)_70%,rgb(0_17_65/0.15)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_90%_at_78%_45%,rgb(0_45_156/0.55),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(0_17_65/0.92)_0%,rgb(0_17_65/0.7)_40%,rgb(0_17_65/0.2)_75%,rgb(0_17_65/0.1)_100%)]" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#001141]/80 to-transparent" />
-        <div className="grid-drift-inverse absolute inset-0 opacity-40 [mask-image:linear-gradient(to_left,black,transparent_60%)]" />
+        <div className="grid-drift-inverse absolute inset-0 opacity-25 [mask-image:linear-gradient(to_left,black,transparent_65%)]" />
         <PulseLine paused={paused || !!reduce} />
       </div>
       {!reduce && (
@@ -150,9 +150,7 @@ function tracePath(width: number, beats: number, y: number, amp: number) {
 }
 
 const TRACES = [
-  { y: 70, amp: 46, beats: 5, dur: 14, opacity: 0.9, width: 2 },
-  { y: 150, amp: 22, beats: 7, dur: 22, opacity: 0.35, width: 1.5 },
-  { y: 215, amp: 14, beats: 9, dur: 32, opacity: 0.2, width: 1 },
+  { y: 120, amp: 56, beats: 4, dur: 20, opacity: 0.85, width: 1.75 },
 ];
 
 /**

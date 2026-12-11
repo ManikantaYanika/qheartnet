@@ -40,3 +40,9 @@ export function timeAgo(iso: string) {
   if (s < 86400) return `${Math.round(s / 3600)}h ago`;
   return `${Math.round(s / 86400)}d ago`;
 }
+
+/** Display name for a saved prediction's patient (stored in the `label` column). */
+export const patientName = (label?: string | null) => (label ?? "").trim() || "Unnamed patient";
+
+/** Case-insensitive grouping key so "ravi kumar" and "Ravi Kumar " are the same patient. */
+export const patientKey = (label?: string | null) => (label ?? "").trim().replace(/\s+/g, " ").toLowerCase();

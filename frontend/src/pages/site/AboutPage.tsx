@@ -71,7 +71,7 @@ export default function AboutPage() {
 
       <Section eyebrow="Inputs" title="The eleven measurements it uses">
         <motion.p variants={reveal} className="max-w-3xl text-[16px] leading-relaxed text-text-2">
-          All inputs are values a hospital records at admission. No names, dates of birth or other identifiers are ever requested.
+          All model inputs are values a hospital records at admission. The patient name is used only to organise your own history; the model never sees it.
         </motion.p>
         <motion.div variants={reveal} className="mt-8 overflow-x-auto">
           {!features.data ? <Skeleton className="h-64" /> : (

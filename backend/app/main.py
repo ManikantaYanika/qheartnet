@@ -63,7 +63,7 @@ def circuit_image():
 
 @app.post("/api/predict", response_model=PredictionResponse)
 async def predict(patient: PatientInput, save: bool = Query(True, description="False = live preview, not stored"),
-                  label: str | None = Query(None, max_length=40, description="Optional case label. Never a patient name."),
+                  label: str | None = Query(None, max_length=80, description="Patient name or case label, stored only in the signed-in user's own history."),
                   user: CurrentUser | None = Depends(current_user)):
     values = patient.model_dump()
     started = time.perf_counter()
@@ -74,7 +74,7 @@ async def predict(patient: PatientInput, save: bool = Query(True, description="F
 
 
 @app.get("/api/predictions", response_model=list[HistoryItem])
-async def prediction_history(limit: int = Query(10, ge=1, le=100),
+async def prediction_history(limit: int = Query(10, ge=1, le=500),
                              user: CurrentUser | None = Depends(current_user)):
     try:
         return await history.recent(user.id if user else None, limit)

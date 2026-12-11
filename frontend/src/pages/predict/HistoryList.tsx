@@ -25,7 +25,7 @@ export function HistoryList({ refreshKey = 0 }: { refreshKey?: number }) {
       <CardTitle
         icon={<History className="size-4" />}
         title="Your recent predictions"
-        hint="Only visible to your account · refreshes every 20 s. Anonymous clinical values, no identifiers."
+        hint="Only visible to your account · refreshes every 20 s."
         action={
           <span className="flex items-center">
             <Link to="/app/history" className="link mr-2 hidden text-[14px] sm:inline">View all</Link>
