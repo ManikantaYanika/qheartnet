@@ -77,11 +77,13 @@ When Supabase is configured, `/api/predict` and `/api/predictions` require a sig
 
 ## Deployment
 
+Live: web app https://qheartnet.vercel.app · API https://qheartnet-api.onrender.com/api/health (free instance; first request after idle takes about a minute).
+
 | Part | Platform | Notes |
 |---|---|---|
 | Web app | Vercel | Root directory `frontend`, env `VITE_API_URL=<API URL>`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`. `vercel.json` handles SPA routes. |
-| API | Hugging Face Spaces (Docker) | Build from repository root with `backend/Dockerfile`; port 7860. Secrets: `ALLOWED_ORIGINS`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`. |
-| Database | Supabase | Run `backend/supabase/schema.sql`. Enable Email auth; set Site URL and redirect URLs to the Vercel domain. RLS lets a signed-in user read and insert only their own rows. |
+| API | Render (Docker, free) | `render.yaml` blueprint builds `backend/Dockerfile` from the repository root; the container honours `$PORT`. Set `ALLOWED_ORIGINS` and `SUPABASE_SERVICE_ROLE_KEY` in the Render dashboard. Any Docker host works (Hugging Face Spaces on port 7860). |
+| Database | Supabase | Run `backend/supabase/schema.sql`. Enable Email auth; set Site URL and redirect URLs to the Vercel domain. RLS lets a signed-in user read, insert and delete only their own rows. |
 
 ## API
 
