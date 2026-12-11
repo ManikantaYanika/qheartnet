@@ -98,42 +98,50 @@ function beat(x: number, w: number, y: number, amp: number) {
   ].join(" ");
 }
 
-/** A seamless ECG trace: `beats` beats across `width`, drawn twice so a -50% translate loops perfectly. */
-function tracePath(width: number, beats: number, y: number, amp: number) {
-  const w = width / beats;
-  let d = `M0 ${y}`;
-  for (let i = 0; i < beats * 2; i++) d += " " + beat(i * w, w, y, amp);
-  return d;
+/** One pulse-oximetry (pleth) beat: sharp upstroke, dicrotic notch, slow fall. */
+function plethBeat(x: number, w: number, y: number, amp: number) {
+  const X = (f: number) => x + f * w;
+  return [
+    `C${X(0.1)} ${y} ${X(0.14)} ${y - amp} ${X(0.24)} ${y - amp}`,
+    `C${X(0.32)} ${y - amp} ${X(0.4)} ${y - amp * 0.48} ${X(0.47)} ${y - amp * 0.42}`, // dicrotic notch
+    `C${X(0.51)} ${y - amp * 0.54} ${X(0.55)} ${y - amp * 0.54} ${X(0.6)} ${y - amp * 0.44}`,
+    `C${X(0.74)} ${y - amp * 0.22} ${X(0.88)} ${y} ${X(1)} ${y}`,
+  ].join(" ");
 }
 
-/** A seamless smooth wave (whole number of periods across `width`, drawn twice). */
-function wavePath(width: number, periods: number, y: number, amp: number) {
-  const p = width / periods;
+/** One ventilator pressure breath: quick rise, gently falling plateau, drop to baseline (PEEP), flat exhale. */
+function ventBreath(x: number, w: number, y: number, amp: number) {
+  const X = (f: number) => x + f * w;
+  return [
+    `L${X(0.06)} ${y}`,
+    `C${X(0.09)} ${y - amp * 0.9} ${X(0.11)} ${y - amp} ${X(0.16)} ${y - amp}`,
+    `L${X(0.38)} ${y - amp * 0.82}`,
+    `C${X(0.4)} ${y - amp * 0.8} ${X(0.41)} ${y} ${X(0.45)} ${y}`,
+    `L${X(1)} ${y}`,
+  ].join(" ");
+}
+
+/** Seamless monitor channel: `n` cycles across `width`, drawn twice so a -50% translate loops perfectly. */
+function channelPath(kind: "ecg" | "pleth" | "vent", width: number, n: number, y: number, amp: number) {
+  const w = width / n;
+  const seg = kind === "ecg" ? beat : kind === "pleth" ? plethBeat : ventBreath;
   let d = `M0 ${y}`;
-  for (let i = 0; i < periods * 2; i++) {
-    const x = i * p;
-    d += ` C${x + p * 0.25} ${y - amp} ${x + p * 0.25} ${y - amp} ${x + p * 0.5} ${y}`;
-    d += ` C${x + p * 0.75} ${y + amp} ${x + p * 0.75} ${y + amp} ${x + p} ${y}`;
-  }
+  for (let i = 0; i < n * 2; i++) d += " " + seg(i * w, w, y, amp);
   return d;
 }
 
 const W = 1600;
-const H = 300;
-const WAVES = [
-  { y: 150, amp: 38, periods: 2, dur: 46, opacity: 0.16 },
-  { y: 160, amp: 26, periods: 3, dur: 34, opacity: 0.12, reverse: true },
-  { y: 140, amp: 52, periods: 1, dur: 60, opacity: 0.08 },
-];
-const TRACES = [
-  { y: 150, amp: 64, beats: 4, dur: 16, opacity: 1, width: 2.2, main: true },
-  { y: 205, amp: 26, beats: 6, dur: 24, opacity: 0.3, width: 1.4 },
-  { y: 95, amp: 18, beats: 8, dur: 34, opacity: 0.18, width: 1 },
-];
+const H = 320;
+// Patient-monitor style channels, all moving at the same paper speed (100 units/s) like a real monitor.
+const CHANNELS = [
+  { kind: "vent", y: 92, amp: 34, n: 2, dur: 16, opacity: 0.32, width: 1.3, color: "#a6c8ff" },
+  { kind: "ecg", y: 178, amp: 66, n: 4, dur: 16, opacity: 1, width: 2.2, main: true },
+  { kind: "pleth", y: 262, amp: 38, n: 4, dur: 16, opacity: 0.45, width: 1.5, color: "#78a9ff" },
+] as const;
 
 /**
- * Hero background: deep navy field, slow smooth waves for depth and continuous monitor-style
- * ECG traces flowing right to left at three depths. Linear motion with steady momentum, kept
+ * Hero background: deep navy field, continuous patient-monitor channels (ventilator
+ * pressure, ECG, pulse pleth) flowing right to left at one paper speed. Linear motion with steady momentum, kept
  * clear of the headline. Pause control, pauses offscreen, still under prefers-reduced-motion.
  */
 export function HeroMedia() {
@@ -172,30 +180,22 @@ export function HeroMedia() {
             </defs>
           </svg>
 
-          {WAVES.map((w, i) => (
-            <motion.svg key={`w${i}`} viewBox={`0 0 ${W * 2} ${H}`} preserveAspectRatio="none"
-              className="ecg-flow absolute inset-y-0 left-0 h-full w-[200%]"
-              style={{ ...play, animationDuration: `${w.dur}s`, animationDirection: w.reverse ? "reverse" : "normal" }}
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 2, delay: 0.2 + i * 0.2 }}>
-              <path d={wavePath(W, w.periods, w.y, w.amp)} fill="none" stroke="#78a9ff" strokeOpacity={w.opacity}
-                strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
-            </motion.svg>
-          ))}
-
-          {TRACES.map((t, i) => (
-            <motion.svg key={`t${i}`} viewBox={`0 0 ${W * 2} ${H}`} preserveAspectRatio="none"
-              className="ecg-flow absolute inset-y-0 left-0 h-full w-[200%]"
-              style={{ ...play, animationDuration: `${t.dur}s` }}
-              initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.6, delay: 0.5 + i * 0.25 }}>
-              {t.main && (
-                <path d={tracePath(W, t.beats, t.y, t.amp)} fill="none" stroke="#4589ff" strokeOpacity={0.35}
-                  strokeWidth={9} strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="blur-[6px]" />
-              )}
-              <path d={tracePath(W, t.beats, t.y, t.amp)} fill="none" stroke={t.main ? "url(#ecg-stroke)" : "#a6c8ff"}
-                strokeOpacity={t.opacity} strokeWidth={t.width} strokeLinejoin="round" strokeLinecap="round"
-                vectorEffect="non-scaling-stroke" />
-            </motion.svg>
-          ))}
+          {CHANNELS.map((c, i) => {
+            const d = channelPath(c.kind, W, c.n, c.y, c.amp);
+            return (
+              <motion.svg key={c.kind} viewBox={`0 0 ${W * 2} ${H}`} preserveAspectRatio="none"
+                className="ecg-flow absolute inset-y-0 left-0 h-full w-[200%]"
+                style={{ ...play, animationDuration: `${c.dur}s` }}
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.6, delay: 0.4 + i * 0.25 }}>
+                {"main" in c && (
+                  <path d={d} fill="none" stroke="#4589ff" strokeOpacity={0.35} strokeWidth={9}
+                    strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="blur-[6px]" />
+                )}
+                <path d={d} fill="none" stroke={"main" in c ? "url(#ecg-stroke)" : c.color} strokeOpacity={c.opacity}
+                  strokeWidth={c.width} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              </motion.svg>
+            );
+          })}
         </motion.div>
 
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#001141] to-transparent" />
