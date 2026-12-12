@@ -1,6 +1,7 @@
 import { ChevronDown, LogOut, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
+import { useServerWaking } from "../../lib/serverWake";
 import { Link, NavLink, useLocation, useNavigate, useOutlet } from "react-router";
 
 import { displayName, useAuth } from "../../lib/auth";
@@ -165,6 +166,7 @@ function UserMenu() {
 export default function AppLayout() {
   const location = useLocation();
   const outlet = useOutlet();
+  const waking = useServerWaking();
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem("qh-nav-collapsed") === "1");
 
@@ -271,6 +273,18 @@ export default function AppLayout() {
               <span>{current.label}</span>
             </nav>
           )}
+          <AnimatePresence>
+            {waking && (
+              <motion.div role="status" aria-live="polite"
+                initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }}
+                className="mb-6 overflow-hidden border-l-[3px] border-l-blue bg-layer">
+                <p className="px-4 py-3 text-[14px] text-text">
+                  <span className="font-semibold">Waking the model server.</span>{" "}
+                  <span className="text-text-2">The free host sleeps when idle, so the first request can take up to a minute. Your page will load by itself.</span>
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo(0, 0)}>
             <motion.main
               key={location.pathname}

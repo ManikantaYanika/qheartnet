@@ -1,6 +1,7 @@
 import type {
   Architecture, DatasetStats, FeatureMeta, Health, HistoryItem, Metrics, PatientInput, Prediction,
 } from "./types";
+import { setWaking } from "./serverWake";
 import { accessToken } from "./supabase";
 
 // Empty in development: Vite proxies /api to the local FastAPI server.
@@ -22,18 +23,41 @@ function describe(detail: unknown): string {
   return "Unexpected server response";
 }
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+// A sleeping free-tier host answers with a network error or 502/503/504 until it has started (up to ~1 min).
+const WAKE_STATUSES = new Set([502, 503, 504]);
+const MAX_ATTEMPTS = 12;
+const RETRY_MS = 5000;
+
+/** Wake the API in the background so it is usually ready by the time a page needs it. */
+export function warmUpApi() {
+  void fetch(`${BASE}/api/health`).catch(() => undefined);
+}
+
 async function request<T>(path: string, init?: RequestInit, auth = false): Promise<T> {
-  let res: Response;
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
-  if (auth) {
-    const token = await accessToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
+  let res: Response | undefined;
   try {
-    res = await fetch(`${BASE}${path}`, { ...init, headers });
-  } catch {
-    throw new ApiError(0, "Cannot reach the QHeartNet server. It may be starting up, so please retry in a moment.");
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      // Re-read the token each time: it may refresh while the server wakes.
+      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      if (auth) {
+        const token = await accessToken();
+        if (token) headers.Authorization = `Bearer ${token}`;
+      }
+      try {
+        res = await fetch(`${BASE}${path}`, { ...init, headers });
+      } catch {
+        res = undefined;
+      }
+      if (res && !WAKE_STATUSES.has(res.status)) break;
+      if (attempt === MAX_ATTEMPTS) break;
+      setWaking(true);
+      await sleep(RETRY_MS);
+    }
+  } finally {
+    setWaking(false);
   }
+  if (!res) throw new ApiError(0, "Cannot reach the QHeartNet server. It may be starting up, so please retry in a moment.");
   if (res.status === 401) throw new ApiError(401, "Your session has expired. Please sign in again.");
   if (!res.ok) {
     let message = `Request failed (${res.status})`;

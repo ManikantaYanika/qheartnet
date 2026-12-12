@@ -11,9 +11,12 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 
+import { warmUpApi } from "./lib/api";
 import { AuthProvider } from "./lib/auth";
 import { ease } from "./lib/motion";
 import { router } from "./router";
+
+warmUpApi();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
